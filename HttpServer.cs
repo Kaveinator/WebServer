@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Dynamic;
 using System.IO;
 using System.Linq;
@@ -25,7 +26,7 @@ namespace WebServer {
 
         Dictionary<string, Dictionary<Regex, Callback>> HttpCallbacks = new Dictionary<string, Dictionary<Regex, Callback>>();
         public List<AreaBase> RegisteredAreas = new List<AreaBase>();
-        Dictionary<string, RazorLightEngine> RazorEngines = new Dictionary<string, RazorLightEngine>();
+        ConcurrentDictionary<string, RazorLightEngine> RazorEngines = new ConcurrentDictionary<string, RazorLightEngine>();
         public readonly RazorLightEngine DefaultRazorEngine;
         /* Instead of three directories (from previous render engine)
          *  - Public/PublicTemplates (was public static stuff, also allowed views)
@@ -66,7 +67,7 @@ namespace WebServer {
                 string engineRootPath = Path.Combine(ViewsDirectory.FullName, hostname);
                 if (!Directory.Exists(engineRootPath))
                     return false; // If the root path does not exist, do not allocate a razor engine
-                RazorEngines.Add(hostname, razorEngine = new RazorLightEngineBuilder()
+                RazorEngines.TryAdd(hostname, razorEngine = new RazorLightEngineBuilder()
                     .UseOptions(new RazorLightOptions() { // TODO: make this part of the config
                         EnableDebugMode = true
                     })
